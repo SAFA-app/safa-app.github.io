@@ -6,6 +6,8 @@ function initTinyMCE() {
     const MAX_LENGTH = 45000; // Maximum length for HTML content
     tinymce.init({
         selector: '#content',
+        base_url: '/js/libs',
+        suffix: '.min',
         plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help',
         toolbar: 'undo redo | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media table | code preview',
         height: 400,
