@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     
-    const isRadioResource = url.origin === self.location.origin && url.pathname.startsWith('/syncRadio-app/');
+    const isRadioResource = url.origin === self.location.origin && url.pathname.startsWith('/syncRadio/');
     
     const isTimeApi = ['timeapi.io', 'worldtimeapi.org'].includes(url.hostname);
     
