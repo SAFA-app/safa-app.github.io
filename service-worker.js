@@ -74,6 +74,18 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(fetch(event.request)); // Fetch directly from network and don't cache
         return;
     }
+    
+    const isRadioResource = url.origin === self.location.origin && url.pathname.startsWith('/syncRadio-app/');
+    
+    const isTimeApi = ['timeapi.io', 'worldtimeapi.org'].includes(url.hostname);
+    
+    if (isRadioResource || isTimeApi) {
+        event.respondWith(fetch(event.request,
+                                { cache: 'no-store' }
+                               )
+                         );
+        return;
+    }
 
     // Cache the page without URL parameters if necessary
     event.respondWith(
