@@ -1,6 +1,6 @@
 import config from './config.js';  // Import config for URLs
 
-const LOCAL_STORAGE_KEY = 'validPages'; // Centralize local storage key
+const LOCAL_STORAGE_KEY = 'validPages_v3'; // Centralize local storage key
 
 // Function to fetch CSV data and parse it
 export async function fetchCSVData(url) {
@@ -32,6 +32,31 @@ export function filterMostRecentPages(data) {
 // Filter out pages that are in the deletedTable
 export function filterDeletedPages(pages, deletedData) {
     const deletedIds = new Set(deletedData.map(row => row.ID));
+    const pageIds = new Set(pages.map(page => page.id));
+    const childrenByParent = new Map();
+
+    pages.forEach(page => {
+        if (!page.parent) return;
+        if (!pageIds.has(page.parent)) {
+            deletedIds.add(page.parent);
+        }
+        if (!childrenByParent.has(page.parent)) {
+            childrenByParent.set(page.parent, []);
+        }
+        childrenByParent.get(page.parent).push(page.id);
+    });
+
+    const pendingIds = [...deletedIds];
+    while (pendingIds.length > 0) {
+        const parentId = pendingIds.pop();
+        (childrenByParent.get(parentId) || []).forEach(childId => {
+            if (!deletedIds.has(childId)) {
+                deletedIds.add(childId);
+                pendingIds.push(childId);
+            }
+        });
+    }
+
     return pages.filter(page => !deletedIds.has(page.id));
 }
 

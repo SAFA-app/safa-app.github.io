@@ -1,6 +1,40 @@
 import config from './config.js';
 import { getValidPages, sha1Hash } from './page-utils.js';
 
+function getHierarchicalPages(pages) {
+    const pagesById = new Map(pages.map(page => [page.id, page]));
+    const childrenByParent = new Map();
+    const roots = [];
+
+    pages.forEach(page => {
+        if (page.parent && pagesById.has(page.parent)) {
+            if (!childrenByParent.has(page.parent)) {
+                childrenByParent.set(page.parent, []);
+            }
+            childrenByParent.get(page.parent).push(page);
+        } else {
+            roots.push(page);
+        }
+    });
+
+    const hierarchicalPages = [];
+    const visited = new Set();
+    const addPageAndChildren = (page, depth) => {
+        if (visited.has(page.id)) return;
+
+        visited.add(page.id);
+        hierarchicalPages.push({ page, depth });
+        (childrenByParent.get(page.id) || []).forEach(child => {
+            addPageAndChildren(child, depth + 1);
+        });
+    };
+
+    roots.forEach(page => addPageAndChildren(page, 0));
+    pages.forEach(page => addPageAndChildren(page, 0));
+
+    return hierarchicalPages;
+}
+
 async function fetchValidPages() {
     const validPages = await getValidPages(true);
     console.log(validPages);
@@ -15,10 +49,10 @@ async function fetchValidPages() {
     defaultOption.selected = true;
     pagesDropdown.appendChild(defaultOption);
 
-    validPages.forEach(page => {
+    getHierarchicalPages(validPages).forEach(({ page, depth }) => {
         const option = document.createElement('option');
         option.value = page.id;
-        option.textContent = page.title || page.id;
+        option.textContent = `${'\u00a0\u00a0'.repeat(depth)}${page.title || page.id}`;
         pagesDropdown.appendChild(option);
     });
 }
